@@ -1,0 +1,26 @@
+services:
+  node:
+    container_name: document_node
+    entrypoint: ["/usr/local/bin/docker-entrypoint.sh"]
+    command: npm run start:dev
+    environment:
+      NPM_INSTALL: ENABLE
+      TYPEORM_MIGRATION: ENABLE
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - 3000:3000
+  postgres:
+    environment:
+      - POSTGRES_USER=api
+      - POSTGRES_PASSWORD=development_pass
+      - POSTGRES_MULTIPLE_DATABASES="example-api","example-api-testing"
+    volumes:
+      - ./docker-utils:/docker-entrypoint-initdb.d
+      - api_data:/data/postgres
+    ports:
+      - 5434:5432
+volumes:
+  api_data: {}
